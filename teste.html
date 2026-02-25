@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Monitoramento Eletrônico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy-mid: #152840;
+    --navy-light: #1e3a54;
+    --steel: #2d5986;
+    --ice: #a8c8e8;
+    --ice-light: #d6eaf8;
+    --gold: #e6a817;
+    --gold-dim: #c4900f;
+    --white: #f0f4f8;
+    --muted: #7a9bb5;
+    --danger: #e05252;
+    --success: #3db87a;
+    --card-bg: #112238;
+    --input-bg: #0a1520;
+    --border: #243d57;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(45,89,134,0.35) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(45,89,134,0.06) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(45,89,134,0.06) 40px);
+  }
+
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .badge-icon {
+    width: 52px; height: 52px;
+    background: var(--gold);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    box-shadow: 0 0 24px rgba(230,168,23,0.3);
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 24px rgba(230,168,23,0.3); }
+    50% { box-shadow: 0 0 40px rgba(230,168,23,0.55); }
+  }
+
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    color: var(--success);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding-top: 4px;
+  }
+
+  .status-dot::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--steel), transparent);
+    border-radius: 16px 16px 0 0;
+  }
+
+  /* GRID */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  label .req {
+    color: var(--gold);
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  input[type="text"], input[type="date"] {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--white);
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input[type="text"]::placeholder { color: var(--muted); opacity: 0.6; }
+
+  input[type="text"]:focus, input[type="date"]:focus {
+    border-color: var(--steel);
+    box-shadow: 0 0 0 3px rgba(45,89,134,0.25);
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.6);
+    cursor: pointer;
+  }
+
+  input[type="file"]{
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    width: 100%;
+    outline: none;
+  }
+
+  /* RADIO OPTIONS */
+  .radio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .radio-option {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .radio-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+
+  .radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .radio-card:hover {
+    border-color: var(--steel);
+    background: rgba(45,89,134,0.15);
+  }
+
+  .radio-option input:checked + .radio-card {
+    border-color: var(--gold);
+    background: rgba(230,168,23,0.08);
+    box-shadow: 0 0 0 1px var(--gold-dim);
+  }
+
+  .radio-indicator {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    margin-top: 1px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .radio-option input:checked + .radio-card .radio-indicator {
+    border-color: var(--gold);
+    background: var(--gold);
+  }
+
+  .radio-option input:checked + .radio-card .radio-indicator::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--navy);
+  }
+
+  .radio-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .radio-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.3;
+  }
+
+  .radio-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+
+  /* BUTTONS */
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .btn-generate::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 50%);
+  }
+
+  .btn-generate:hover {
+    background: #f0b520;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(230,168,23,0.35);
+  }
+
+  .btn-generate:active { transform: translateY(0); }
+
+  .btn-send {
+    width: 100%;
+    padding: 16px;
+    background: var(--steel);
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .btn-send:hover {
+    background: #3a6fa3;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(45,89,134,0.35);
+  }
+
+  .btn-send:disabled,
+  .btn-generate:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* OUTPUT AREA */
+  .output-card {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+    transition: all 0.3s;
+  }
+
+  .output-card.has-content {
+    border-color: rgba(45,89,134,0.7);
+  }
+
+  .output-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(45,89,134,0.15);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .output-toolbar span {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .btn-copy {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: var(--steel);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-copy:hover { background: #3a6fa3; }
+
+  .btn-copy.copied {
+    background: var(--success);
+    color: #fff;
+  }
+
+  #output-text {
+    padding: 20px;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--ice-light);
+    white-space: pre-wrap;
+    min-height: 140px;
+  }
+
+  .output-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    gap: 10px;
+    color: var(--muted);
+    opacity: 0.5;
+  }
+
+  .output-placeholder .icon { font-size: 32px; }
+  .output-placeholder p { font-size: 11px; letter-spacing: 0.5px; }
+
+  /* CLEAR BUTTON */
+  .btn-clear {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    width: 100%;
+  }
+
+  .btn-clear:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--success);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast.error {
+    background: var(--danger);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    opacity: 0.6;
+  }
+
+  /* ANIMATIONS */
+  .card { animation: fadeUp 0.4s ease both; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .flash {
+    animation: flash-border 0.6s ease;
+  }
+
+  @keyframes flash-border {
+    0% { box-shadow: 0 0 0 0 rgba(230,168,23,0.6); }
+    50% { box-shadow: 0 0 0 6px rgba(230,168,23,0.2); }
+    100% { box-shadow: 0 0 0 0 rgba(230,168,23,0); }
+  }
+
+  @media (max-width: 580px) {
+    .fields-grid { grid-template-columns: 1fr; }
+    .radio-grid { grid-template-columns: 1fr; }
+    .field-group.full { grid-column: 1; }
+    header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="badge-icon">⚖️</div>
+    <div class="header-text">
+      <h1>Dashboard de Notificações</h1>
+      <p>Coordenação de Monitoramento de Dispositivos Eletrônicos</p>
+    </div>
+    <div class="status-dot">Sistema ativo</div>
+  </header>
+
+  <!-- SECTION 1: DADOS -->
+  <p class="section-label">01 — Dados do Processo</p>
+  <div class="card">
+    <div class="fields-grid">
+      <div class="field-group full">
+        <label>Nome do Monitorado(a) / Vítima <span class="req">*</span></label>
+        <input type="text" id="nome" placeholder="Ex: João da Silva Santos" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label>Nº do Processo</label>
+        <input type="text" id="processo" placeholder="Ex: 0001234-56.2024.8.19.0001">
+      </div>
+
+      <div class="field-group">
+        <label>Data da Violação <span class="req">*</span></label>
+        <input type="date" id="data">
+      </div>
+
+      <div class="field-group full">
+        <label>E-mail do Destinatário <span class="req">*</span></label>
+        <input type="text" id="destinatario" placeholder="Ex: vara@tjrj.jus.br" autocomplete="off">
+      </div>
+
+      <div class="field-group full">
+        <label>Assunto <span class="req">*</span></label>
+        <input type="text" id="assunto" placeholder="Ex: Notificação de violação de monitoramento" autocomplete="off">
+      </div>
+
+      <div class="field-group full">
+        <label>Anexos</label>
+        <input type="file" id="anexos" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: TIPO DE MENSAGEM -->
+  <p class="section-label">02 — Tipo de Mensagem</p>
+  <div class="card">
+    <div class="radio-grid">
+
+      <label class="radio-option">
+        <input type="radio" name="tipo" value="ufib" checked>
+        <div class="radio-card">
+          <div class="radio-indicator"></div>
+          <div class="radio-text">
+            <span class="radio-title">uFIB — Sem Bateria</span>
+            <span class="radio-sub">Equipamento sem carga desde a data informada</span>
+          </div>
+        </div>
+      </label>
+
+      <label class="radio-option">
+        <input type="radio" name="tipo" value="trom">
+        <div class="radio-card">
+          <div class="radio-indicator"></div>
+          <div class="radio-text">
+            <span class="radio-title">tRom — Rompimento</span>
+            <span class="radio-sub">Violação por rompimento de tornozeleira</span>
+          </div>
+        </div>
+      </label>
+
+      <label class="radio-option">
+        <input type="radio" name="tipo" value="penha">
+        <div class="radio-card">
+          <div class="radio-indicator"></div>
+          <div class="radio-text">
+            <span class="radio-title">Vítima Maria da Penha</span>
+            <span class="radio-sub">UPR (botão do pânico) sem bateria</span>
+          </div>
+        </div>
+      </label>
+
+      <label class="radio-option">
+        <input type="radio" name="tipo" value="reincidencia">
+        <div class="radio-card">
+          <div class="radio-indicator"></div>
+          <div class="radio-text">
+            <span class="radio-title">Reincidência uFib/Inc</span>
+            <span class="radio-sub">Descumprimento reiterado de normas</span>
+          </div>
+        </div>
+      </label>
+
+    </div>
+
+    <button class="btn-generate" id="btn-gerar" onclick="gerarMensagem()">
+      ▶ &nbsp; Gerar Mensagem
+    </button>
+
+    <button class="btn-send" id="btn-enviar" onclick="enviarViaGmailAppsScript()">
+      ✉️ &nbsp; Enviar via Gmail
+    </button>
+
+    <button class="btn-clear" onclick="limparCampos()">↺ &nbsp; Limpar campos</button>
+  </div>
+
+  <!-- SECTION 3: OUTPUT -->
+  <p class="section-label">03 — Mensagem Gerada</p>
+  <div class="card" style="padding: 0; background: transparent; border: none;">
+    <div class="output-card" id="output-card">
+      <div class="output-toolbar">
+        <span>Saída / Notificação</span>
+        <button class="btn-copy" id="btn-copy" onclick="copiarMensagem()">
+          📋 Copiar
+        </button>
+      </div>
+      <div id="output-text">
+        <div class="output-placeholder">
+          <div class="icon">📄</div>
+          <p>Preencha os dados e clique em Gerar Mensagem</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    SEAP — Sistema de Monitoramento Eletrônico &nbsp;|&nbsp; Uso interno
+  </footer>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ &nbsp; Mensagem copiada!</div>
+
+<script>
+  // COLE A URL DO SEU WEB APP AQUI
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzm1SoR5TVLtcdGNqg04ystne6NpPX8hBKyKxgVLxS_c-utrDiymqsnCXpDhfHExjHD/exec';
+
+  function formatarData(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.animation = 'none';
+    el.style.borderColor = 'var(--danger)';
+    el.style.boxShadow = '0 0 0 3px rgba(224,82,82,0.3)';
+    setTimeout(() => {
+      el.style.borderColor = '';
+      el.style.boxShadow = '';
+    }, 1500);
+  }
+
+  function showToast(msg, isError) {
+    const t = document.getElementById('toast');
+    t.classList.remove('error');
+    if (isError) t.classList.add('error');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function gerarMensagem() {
+    const nome = document.getElementById('nome').value.trim();
+    const processo = document.getElementById('processo').value.trim();
+    const dataIso = document.getElementById('data').value;
+    const tipo = document.querySelector('input[name="tipo"]:checked').value;
+    const data = formatarData(dataIso);
+
+    if (!nome) {
+      shake('nome');
+      alert('⚠️ Preencha o nome do monitorado(a) / vítima.');
+      return;
+    }
+    if (!data) {
+      shake('data');
+      alert('⚠️ Informe a data da violação.');
+      return;
+    }
+
+    let msg = '';
+
+    if (tipo === 'ufib') {
+      msg =
+`Excelentíssimo (a),
+
+Ao ensejo de cumprimentá-lo (a), conforme normativa da justiça criminal, venho por meio deste informar a Vossa Excelência que o monitorado(a) ${nome}, está com seu equipamento de monitoramento eletrônico sem bateria desde ${data}.
+
+Ressalto que o monitoramento encontra-se prejudicado, visto que o equipamento estando sem bateria/rompido, não é possível obter a localização do monitorado.
+
+Faz-se necessário esclarecer que o monitoramento eletrônico é um benefício que gera um custo ao Estado, visto que a SEAP paga valores diários por cada monitorado, desta feita, cumpre a esta Coordenação de Monitoramento de Dispositivos Eletrônicos, responsável pela análise e acompanhamento dos monitorados, identificar aqueles que reiteradamente descumprem as normas.`;
+
+    } else if (tipo === 'trom') {
+      msg =
+`Excelentíssimo (a),
+
+Ao ensejo de cumprimentá-lo (a), conforme normativa da justiça criminal, venho por meio deste informar a Vossa Excelência que o monitorado(a) ${nome}, está com violação de rompimento de tornozeleira (tRom) em seu equipamento de monitoramento eletrônico desde ${data}.
+
+Ressalto que o monitoramento encontra-se prejudicado, visto que o equipamento estando desligado/rompido, não é possível obter a localização do monitorado.`;
+
+    } else if (tipo === 'penha') {
+      msg =
+`Excelentíssimo (a),
+
+Ao ensejo de cumprimentá-lo (a), venho, por meio deste informar a Vossa Excelência que a senhora ${nome}, vítima de Maria da Penha, deixou seu equipamento de segurança, botão do pânico (UPR), sem bateria desde ${data}.
+
+Ressalto que o monitoramento encontra-se prejudicado, visto que o equipamento estando desligado, não é possível obter a localização da vítima, assim como torna-se impossível a utilização do botão de pânico de emergência.`;
+
+    } else if (tipo === 'reincidencia') {
+      msg =
+`Excelentíssimo (a),
+
+Ao ensejo de cumprimentá-lo (a), conforme normativa da justiça criminal, venho por meio deste informar a Vossa Excelência as violações que demonstram a quebra das regras do monitoramento do(a) ${nome}.
+
+O supracitado(a) é reincidente na violação de fim de Bateria (uFib) e área de inclusão (inc), deixando o equipamento descarregar constantemente por horas e até dias consecutivos. Também, de forma reiterada, transita fora de área e horário estipulado em decisão.
+
+Ressalto que o monitoramento encontra-se prejudicado, visto que o equipamento estando sem bateria/rompido, não é possível obter a localização do monitorado.`;
+    }
+
+    if (processo) {
+      msg += `\n\nProcesso nº: ${processo}`;
+    }
+
+    const el = document.getElementById('output-text');
+    el.innerText = msg;
+    el.style.cssText = '';
+
+    const card = document.getElementById('output-card');
+    card.classList.add('has-content');
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function copiarMensagem() {
+    const text = document.getElementById('output-text').innerText;
+    if (!text || text.includes('Preencha os dados')) return;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('btn-copy');
+      btn.classList.add('copied');
+      btn.innerText = '✓ Copiado!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerText = '📋 Copiar';
+      }, 2000);
+      showToast('✅ Mensagem copiada!', false);
+    });
+  }
+
+  function limparCampos() {
+    document.getElementById('nome').value = '';
+    document.getElementById('processo').value = '';
+    document.getElementById('data').value = '';
+    document.getElementById('destinatario').value = '';
+    document.getElementById('assunto').value = '';
+    document.getElementById('anexos').value = '';
+    document.querySelector('input[name="tipo"][value="ufib"]').checked = true;
+
+    const el = document.getElementById('output-text');
+    el.innerHTML = `<div class="output-placeholder"><div class="icon">📄</div><p>Preencha os dados e clique em Gerar Mensagem</p></div>`;
+    document.getElementById('output-card').classList.remove('has-content');
+  }
+
+  async function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        const base64 = String(result).split(',')[1] || '';
+        resolve({
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64: base64
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function setSending(isSending) {
+    const btn = document.getElementById('btn-enviar');
+    btn.disabled = isSending;
+    btn.innerText = isSending ? '⏳ Enviando...' : '✉️  Enviar via Gmail';
+  }
+
+  async function enviarViaGmailAppsScript() {
+    const to = document.getElementById('destinatario').value.trim();
+    const subject = document.getElementById('assunto').value.trim();
+    const body = document.getElementById('output-text').innerText;
+
+    if (!WEB_APP_URL || WEB_APP_URL.includes('COLE_AQUI')) {
+      showToast('❌ Configure a URL do Web App no código.', true);
+      return;
+    }
+
+    if (!to) {
+      shake('destinatario');
+      alert('⚠️ Preencha o e-mail do destinatário.');
+      return;
+    }
+
+    if (!subject) {
+      shake('assunto');
+      alert('⚠️ Preencha o assunto.');
+      return;
+    }
+
+    if (!body || body.includes('Preencha os dados')) {
+      alert('⚠️ Gere a mensagem antes de enviar.');
+      return;
+    }
+
+    try {
+      setSending(true);
+
+      const filesInput = document.getElementById('anexos');
+      const files = filesInput.files ? Array.from(filesInput.files) : [];
+      const encoded = await Promise.all(files.map(readFileAsBase64));
+
+      const payload = {
+        to: to,
+        subject: subject,
+        body: body,
+        files: encoded
+      };
+
+      const res = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) {
+        const err = data.error || 'Falha ao enviar. Verifique permissões e URL do Web App.';
+        showToast('❌ ' + err, true);
+        return;
+      }
+
+      showToast('✅ Enviado. Confira em Enviados do Gmail.', false);
+
+    } catch (e) {
+      showToast('❌ Erro: ' + String(e), true);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  // Auto-gerar ao mudar tipo (se já tiver nome e data)
+  document.querySelectorAll('input[name="tipo"]').forEach(r => {
+    r.addEventListener('change', () => {
+      const nome = document.getElementById('nome').value.trim();
+      const data = document.getElementById('data').value;
+      if (nome && data) gerarMensagem();
+    });
+  });
+</script>
+</body>
+</html>
